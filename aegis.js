@@ -128,11 +128,11 @@ function addPartLabels(){const labels=new T.Group();labels.name="Component callo
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2200)}
 function focus(){const box=new T.Box3().setFromObject(root);const c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3());const d=Math.max(s.x,s.y,s.z)*1.4;camera.position.set(c.x+d*.7,c.y+d*.35,c.z+d*.7);controls.target.copy(c);controls.update()}
 function explode(force){exploded=force!==undefined?force:!exploded;$("explode").textContent=exploded?"Restore":"Explode";const off=exploded?1.15:0;if(parts.housing)parts.housing.position.y=-off*.4;if(parts.chamber)parts.chamber.position.y=0;if(parts.core)parts.core.position.y=off*.25;if(parts.ports)parts.ports.position.x=off*.6;if(parts.sensors)parts.sensors.position.y=off*.55;if(parts.seals)parts.seals.position.y=off*.15}
-function applyMode(m){mode=m;["solid","wire","xray","coreonly"].forEach(id=>$(id).classList.toggle("active",id===(m==="core"?"coreonly":m)));const show=(n,v)=>{if(parts[n])parts[n].visible=v};const isCore=m==="core";show("housing",!isCore);show("chamber",!isCore);show("ports",!isCore);show("sensors",!isCore);show("seals",!isCore);show("core",true);show("flow",!isCore);show("react",!isCore);M.glass.opacity=m==="xray"?.12:Number($("opacity").value)/100;M.glass.transparent=true;M.core.wireframe=m==="wire";M.core.opacity=m==="xray"?.35:1;M.core.transparent=m==="xray";renderer.localClippingEnabled=sectionActive;}
+function applyMode(m){mode=m;["solid","wire","xray","coreonly"].forEach(id=>$(id).classList.toggle("active",id===(m==="core"?"coreonly":m)));const show=(n,v)=>{if(parts[n])parts[n].visible=v};const isCore=m==="core";show("housing",!isCore);show("chamber",!isCore);show("ports",!isCore);show("sensors",!isCore);show("seals",!isCore);show("core",true);show("flow",!isCore);show("react",!isCore);M.glass.opacity=(m==="xray"?0.12:Number($("opacity").value)/100);M.glass.transparent=true;M.core.wireframe=m==="wire";M.core.opacity=(m==="xray"?0.35:1);M.core.transparent=m==="xray";renderer.localClippingEnabled=sectionActive;}
 function calc(){const Q=Number($("q").value)*1e-6/60,D=Number($("d").value)/1000,Lref=Number($("l").value)/1000,rho=Number($("rho").value),mu=Number($("mu").value)*1e-3;const A=Math.PI*D*D/4,v=Q/A,Re=rho*v*D/mu,t=A*Lref/Q,dp=128*mu*Lref*Q/(Math.PI*D**4);$("vel").textContent=v.toFixed(4);$("re").textContent=Math.round(Re);$("rt").textContent=(t).toFixed(2)+" s";$("dp").textContent=dp.toFixed(2);const ctx=$("chart").getContext("2d"),w=$("chart").width,h=$("chart").height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#31434e";ctx.beginPath();ctx.moveTo(40,10);ctx.lineTo(40,h-30);ctx.lineTo(w-10,h-30);ctx.stroke();const q=Number($("q").value),d=D,l=Lref,mu0=mu;const arr=[];for(let i=0;i<=50;i++){const flow=Math.max(.1,q*2)*i/50;arr.push(128*mu0*l*(flow*1e-6/60)/(Math.PI*d**4))}const mx=Math.max(...arr,1e-9);ctx.strokeStyle="#7fffe0";ctx.beginPath();for(let i=0;i<arr.length;i++){const x=40+(w-50)*i/50,y=h-30-(h-50)*arr[i]/mx;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.fillStyle="#aab6bd";ctx.font="12px monospace";ctx.fillText("ΔP (Pa)",7,14);ctx.fillText("Flow (mL/min)",w-130,h-5)}
 try{
 renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setClearColor(0x111416);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.localClippingEnabled=false;scene=new T.Scene();camera=new T.PerspectiveCamera(42,1,.1,100);camera.position.set(4.2,2.1,5.4);controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.07;controls.autoRotate=autoRotate;controls.autoRotateSpeed=.6;controls.target.set(0,0,0);const amb=new T.AmbientLight(0xb0c0c8,.55);scene.add(amb);const d1=new T.DirectionalLight(0xffffff,1.05);d1.position.set(4,6,3);scene.add(d1);const d2=new T.DirectionalLight(0x88a0b0,.45);d2.position.set(-3,2,-4);scene.add(d2);assembly();addPartLabels();$("loading").style.display="none";$("status").textContent="WEBGL READY · LOCAL CALCULATIONS";$("dot").style.background="#7fffe0";focus();calc();
-$("focus").onclick=focus;$("autorotate").onclick=()=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;$("autorotate").textContent="Auto-rotate: "+(autoRotate?"on":"off");$("autorotate").classList.toggle("active",autoRotate)};$("reset").onclick=()=>{controls.reset();focus()};$("explode").onclick=()=>explode();$("xr").onclick=()=>applyMode(mode==="xray"?"solid":"xray");$("full").onclick=()=>{if(!document.fullscreenElement)stage.requestFullscreen?.();else document.exitFullscreen?.()};$("solid").onclick=()=>applyMode("solid");$("wire").onclick=()=>applyMode("wire");$("xray").onclick=()=>applyMode("xray");$("coreonly").onclick=()=>applyMode("core");$("sectioncut").onclick=()=>{sectionActive=!sectionActive;M.core.clippingPlanes=sectionActive?[sectionPlane]:[];M.core.clipShadows=sectionActive;$("sectioncut").classList.toggle("active",sectionActive);$("sectioncut").textContent=sectionActive?"Section cut: on":"Section cut";toast(sectionActive?"Gyroid clipping section enabled · no cut-face cap":"Gyroid section restored")};
+$("focus").onclick=focus;$("autorotate").onclick=()=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;$("autorotate").textContent="Auto-rotate: "+(autoRotate?"on":"off");$("autorotate").classList.toggle("active",autoRotate)};$("reset").onclick=()=>{controls.reset();focus()};$("explode").onclick=()=>explode();$("xr").onclick=()=>applyMode(mode==="xray"?"solid":"xray");$("full").onclick=()=>{if(!document.fullscreenElement){if(stage.requestFullscreen)stage.requestFullscreen();}else{if(document.exitFullscreen)document.exitFullscreen();}};$("solid").onclick=()=>applyMode("solid");$("wire").onclick=()=>applyMode("wire");$("xray").onclick=()=>applyMode("xray");$("coreonly").onclick=()=>applyMode("core");$("sectioncut").onclick=()=>{sectionActive=!sectionActive;M.core.clippingPlanes=sectionActive?[sectionPlane]:[];M.core.clipShadows=sectionActive;$("sectioncut").classList.toggle("active",sectionActive);$("sectioncut").textContent=sectionActive?"Section cut: on":"Section cut";toast(sectionActive?"Gyroid clipping section enabled · no cut-face cap":"Gyroid section restored")};
 window.addEventListener("keydown",e=>{if(["INPUT","SELECT"].includes(document.activeElement.tagName))return;const m={"1":"solid","2":"wire","3":"xray","4":"core"};if(m[e.key])applyMode(m[e.key]);if(e.key.toLowerCase()==="f")focus();if(e.key==="Escape"&&exploded)explode(false)});
 document.querySelectorAll("[data-part]").forEach(el=>el.onchange=()=>{if(parts[el.dataset.part])parts[el.dataset.part].visible=el.checked&&(mode!=="core"||el.dataset.part==="core")});
 $("opacity").oninput=()=>{$("opval").textContent=$("opacity").value+"%";M.glass.opacity=Number($("opacity").value)/100};
@@ -142,10 +142,10 @@ const ray=new T.Raycaster(),ptr=new T.Vector2();canvas.addEventListener("dblclic
 function animate(){
   requestAnimationFrame(animate);
   const t=performance.now()*0.001;
-  const q=Number($("q")?.value)||100;
+  var qEl=$("q"); var q=Number(qEl && qEl.value)||100;
   if(M.core){M.core.emissiveIntensity=0.18+0.14*Math.sin(t*1.4);}
   if(window.__flow){
-    const {pos,vel,phase,geo,N}=window.__flow;
+    var f=window.__flow, pos=f.pos, vel=f.vel, phase=f.phase, geo=f.geo, N=f.N;
     const speed=0.0045*(0.4+Math.min(q,800)/400);
     const half=L*0.46;
     for(let i=0;i<N;i++){
@@ -164,17 +164,17 @@ function animate(){
     geo.attributes.position.needsUpdate=true;
   }
   if(window.__react){
-    const {pos,life,size,geo,N}=window.__react;
+    var r=window.__react, pos=r.pos, life=r.life, size=r.size, geo=r.geo, N=r.N;
     const reactRate=0.012*(0.5+Math.min(q,600)/500);
     for(let i=0;i<N;i++){
       life[i]+=reactRate*size[i];
       if(life[i]>1){
         life[i]=0;
         pos[3*i]=(Math.random()-0.5)*4.6;
-        const r=0.12+Math.random()*0.75;
+        const rr=0.12+Math.random()*0.75;
         const a=Math.random()*Math.PI*2;
-        pos[3*i+1]=Math.sin(a)*r*(0.7+0.3*Math.random());
-        pos[3*i+2]=Math.cos(a)*r*(0.7+0.3*Math.random());
+        pos[3*i+1]=Math.sin(a)*rr*(0.7+0.3*Math.random());
+        pos[3*i+2]=Math.cos(a)*rr*(0.7+0.3*Math.random());
         size[i]=0.35+Math.random()*0.9;
       }
       pos[3*i]+=0.0012;
